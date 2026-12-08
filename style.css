@@ -1,112 +1,507 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-* {
+/* ==========================================================================
+   Design Tokens & Theme Palettes
+   ========================================================================== */
+:root {
+  --bg-primary: #070a10;
+  --card-bg: rgba(15, 20, 30, 0.72);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --surface-bg: rgba(255, 255, 255, 0.045);
+  --surface-hover: rgba(255, 255, 255, 0.09);
+  --text-primary: #f3f6fc;
+  --text-muted: #8e9aaf;
+  --ring-track: rgba(255, 255, 255, 0.08);
+  --ring-ticks: rgba(255, 255, 255, 0.16);
+
+  /* Exact circumference for SVG progress circle with r="74": 2 * pi * 74 */
+  --ring-circumference: 464.96;
+
+  /* Default theme ("neon") ring accent colors */
+  --color-hrs: #ff2e7e;
+  --color-mins: #ffd60a;
+  --color-secs: #00f56b;
+}
+
+body[data-theme='ocean'] {
+  --color-hrs: #38bdf8;
+  --color-mins: #818cf8;
+  --color-secs: #2dd4bf;
+}
+
+body[data-theme='ember'] {
+  --color-hrs: #fb7185;
+  --color-mins: #fb923c;
+  --color-secs: #facc15;
+}
+
+body[data-theme='frost'] {
+  --color-hrs: #f8fafc;
+  --color-mins: #94a3b8;
+  --color-secs: #38bdf8;
+}
+
+/* ==========================================================================
+   Base Reset & Page Layout
+   ========================================================================== */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Poppins', sans-serif;
 }
 
-.container {
+body {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+}
+
+/* ==========================================================================
+   Ambient Background Glows
+   ========================================================================== */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow {
+  position: absolute;
+  width: 42vmax;
+  height: 42vmax;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.14;
+  transition: background 0.6s ease;
+}
+
+.glow-1 {
+  top: -12%;
+  left: -8%;
+  background: var(--color-hrs);
+}
+
+.glow-2 {
+  bottom: -16%;
+  left: 30%;
+  background: var(--color-mins);
+}
+
+.glow-3 {
+  top: 10%;
+  right: -10%;
+  background: var(--color-secs);
+}
+
+/* ==========================================================================
+   Main Glassmorphic Clock Card
+   ========================================================================== */
+.clock-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  min-height: 100vh;
+  max-width: 860px;
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.75rem);
+  border-radius: 28px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
-  justify-content: center;
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  background: #0D1117;
+  gap: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
-#digtal-clock{
-  background-color: #0D1117;
-  color: white;
+/* ==========================================================================
+   Header: Live Timezone Status, Title & Date
+   ========================================================================== */
+.clock-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  font-family: sans-serif;
+  gap: 0.45rem;
+}
+
+.status-pill {
+  display: inline-flex;
   align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--surface-bg);
+  border: 1px solid var(--card-border);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-secs);
+  box-shadow: 0 0 8px var(--color-secs);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.clock-title {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #ffffff 0%, #b8c4d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.date-display {
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Chronograph Dials & Progress Rings
+   ========================================================================== */
+.clock-grid {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  display: flex;
-  gap: 0;
-  position: relative;
+  align-items: center;
+  gap: clamp(1.25rem, 3.5vw, 2.25rem);
 }
 
-#time {
-  display: flex;
-  gap: 40px;
-  color: #fff;
+.circle-hours {
+  --color: var(--color-hrs);
 }
 
-#time .circle {
+.circle-minutes {
+  --color: var(--color-mins);
+}
+
+.circle-seconds {
+  --color: var(--color-secs);
+}
+
+.circle {
   position: relative;
-  width: 150px;
-  height: 150px;
+  width: clamp(142px, 22vw, 180px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.008) 62%,
+    transparent 70%
+  );
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-#time .circle svg {
-  position: relative;
-  width: 150px;
-  height: 150px;
-  transform: rotate(270deg);
-}
-
-#time .circle svg circle {
+/* Rotate SVG -90deg so progress starts at 12 o'clock and fills clockwise */
+.circle svg {
   width: 100%;
   height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.circle svg circle {
   fill: transparent;
-  stroke: #4b4b4b;
-  stroke-width: 4px;
-  transform: translate(5px, 5px);
 }
 
-#time .circle svg circle:nth-child(2) {
+/* Inner tick marks on r="63" (circumference = 2 * pi * 63 = 395.84):
+   60 ticks = 395.84 / 60 = 6.597px per segment (1.2px dash + 5.397px gap) */
+.dial-ticks {
+  stroke: var(--ring-ticks);
+  stroke-width: 4;
+  stroke-dasharray: 1.2 5.39734;
+}
+
+/* 12-hour mode: 12 ticks (395.84 / 12 = 32.987px per segment) */
+.dial-ticks-hours {
+  stroke-dasharray: 1.8 31.18672;
+}
+
+/* 24-hour mode: 24 ticks (395.84 / 24 = 16.493px per segment) */
+body.is-24h .dial-ticks-hours {
+  stroke-dasharray: 1.5 14.99336;
+}
+
+.ring-track {
+  stroke: var(--ring-track);
+  stroke-width: 5;
+}
+
+.ring-progress {
   stroke: var(--color);
-  stroke-dasharray: 440;
+  stroke-width: 5;
+  stroke-dasharray: var(--ring-circumference);
+  stroke-dashoffset: var(--ring-circumference);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px var(--color));
+  transition:
+    stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.4s ease;
 }
 
-#time div {
+/* Applied briefly by JS on wrap-around ticks (e.g., 59 -> 0) to skip rewind animation */
+.ring-progress.no-transition,
+.dots.no-transition {
+  transition: none !important;
+}
+
+.time-display {
   position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
-  font-size: 2rem;
+  pointer-events: none;
+}
+
+.time-value {
+  font-size: clamp(1.85rem, 3.3vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  /* Keeps digit widths uniform so numbers never jitter between ticks */
+  font-variant-numeric: tabular-nums;
+}
+
+.time-label {
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
   font-weight: 500;
-}
-.time-text {
-  font-size: 1.2rem;
-  font-weight: 200;
-}
-
-#time div span {
-  position: absolute;
-  transform: translate(-50%, 0px);
-  font-size: 0.5rem;
-  font-weight: 300;
-  letter-spacing: 0.1rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-#time .ap {
-  position: relative;
-  font-size: 1rem;
-  transform: translate(-20px);
-}
-
+/* Rotating indicator dot container */
 .dots {
   position: absolute;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   display: flex;
   justify-content: center;
   z-index: 10;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* In viewBox="0 0 180 180", r="74" places the top stroke at y = 90 - 74 = 16px,
+   which is 16 / 180 = 8.8889% from the top, keeping the dot aligned at any scale. */
 .dots::before {
   content: '';
   position: absolute;
-  top: -3px;
-  width: 15px;
-  height: 15px;
-  background: var(--color);
+  top: 8.8889%;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-50%);
+  background: #ffffff;
+  border: 2.5px solid var(--color);
   border-radius: 50%;
-  box-shadow: 0 0 20px var(--color), 0 0 60px var(--color  );
+  box-shadow:
+    0 0 10px var(--color),
+    0 0 24px var(--color);
+}
+
+/* ==========================================================================
+   AM/PM Indicator
+   ========================================================================== */
+.ap-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ap-wrapper.is-hidden {
+  display: none;
+}
+
+.ampm-badge {
+  padding: 0.45rem 0.95rem;
+  border-radius: 12px;
+  background: var(--surface-bg);
+  border: 1px solid var(--card-border);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Footer Controls: Format Toggle, Theme Swatches & Fullscreen Button
+   ========================================================================== */
+.clock-footer {
+  width: 100%;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.segmented-control {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-bg);
+  border: 1px solid var(--card-border);
+}
+
+.seg-btn {
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.seg-btn.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-bg);
+  border: 1px solid var(--card-border);
+}
+
+.theme-swatch {
+  appearance: none;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-swatch[data-theme-choice='neon'] {
+  background: linear-gradient(135deg, #ff2e7e, #ffd60a, #00f56b);
+}
+
+.theme-swatch[data-theme-choice='ocean'] {
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #2dd4bf);
+}
+
+.theme-swatch[data-theme-choice='ember'] {
+  background: linear-gradient(135deg, #fb7185, #fb923c, #facc15);
+}
+
+.theme-swatch[data-theme-choice='frost'] {
+  background: linear-gradient(135deg, #f8fafc, #94a3b8, #38bdf8);
+}
+
+.theme-swatch:hover {
+  transform: scale(1.14);
+}
+
+.theme-swatch.is-active {
+  border-color: #ffffff;
+  transform: scale(1.14);
+}
+
+.icon-btn {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: var(--surface-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.seg-btn:focus-visible,
+.theme-swatch:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid #58a6ff;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion Adjustments
+   ========================================================================== */
+@media (max-width: 600px) {
+  .ap-wrapper {
+    width: 100%;
+  }
+
+  .clock-footer {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+
+  .ring-progress,
+  .dots,
+  .glow,
+  .seg-btn,
+  .theme-swatch,
+  .icon-btn {
+    transition: none;
+  }
 }

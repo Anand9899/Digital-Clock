@@ -2,56 +2,162 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Digital Clock</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <div id="digtal-clock">
-      <h1>Digital Clock</h1>
-    </div>
-    <div class="container">
-      <div id="time">
-        <div class="circle" style="--color: #ff2972">
-          <div class="dots h_dot"></div>
-          <svg>
-            <circle cx="70" cy="70" r="70"></circle>
-            <circle cx="70" cy="70" r="70" id="hh"></circle>
-          </svg>
-          <div id="hours">
-            <p id="hrs">00</p>
-            <p class="time-text">Hours</p>
-          </div>
-        </div>
-        <div class="circle" style="--color: #fee800">
-          <div class="dots m_dot"></div>
-          <svg>
-            <circle cx="70" cy="70" r="70"></circle>
-            <circle cx="70" cy="70" r="70" id="mm"></circle>
-          </svg>
-          <div id="minutes">
-            <p id="mins">00</p>
-            <p class="time-text">Minutes</p>
-          </div>
-        </div>
-        <div class="circle" style="--color: #04fc43">
-          <div class="dots s_dot"></div>
-          <svg>
-            <circle cx="70" cy="70" r="70"></circle>
-            <circle cx="70" cy="70" r="70" id="ss"></circle>
-          </svg>
-          <div id="seconds">
-            <p id="secs">00</p>
-            <p class="time-text">Seconds</p>
-          </div>
-        </div>
-        <div class="ap">
-          <div id="ampm">AM</div>
-        </div>
-      </div>
+  <!-- data-theme controls the active color palette defined in style.css -->
+  <body data-theme="neon">
+    <!-- Decorative blurred background orbs synced with the active theme colors -->
+    <div class="ambient-bg" aria-hidden="true">
+      <span class="glow glow-1"></span>
+      <span class="glow glow-2"></span>
+      <span class="glow glow-3"></span>
     </div>
 
-    <script type="text/javascript" src="script.js"></script>
+    <!-- Main glassmorphic clock container -->
+    <main class="clock-card">
+      <!-- Header: live timezone status badge, title, and formatted date -->
+      <header class="clock-header">
+        <div class="status-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="timezone-display">Local Time</span>
+        </div>
+        <h1 class="clock-title">Digital Clock</h1>
+        <p id="date-display" class="date-display"></p>
+      </header>
+
+      <!-- Chronograph rings for Hours, Minutes, Seconds, plus AM/PM badge -->
+      <section id="time" class="clock-grid" aria-label="Current time">
+        <!-- Hours dial (12-hour or 24-hour depending on user toggle) -->
+        <div class="circle circle-hours">
+          <div class="dots h_dot" aria-hidden="true"></div>
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="dial-ticks dial-ticks-hours" cx="90" cy="90" r="63"></circle>
+            <circle class="ring-track" cx="90" cy="90" r="74"></circle>
+            <circle class="ring-progress" cx="90" cy="90" r="74" id="hh"></circle>
+          </svg>
+          <div class="time-display">
+            <span id="hrs" class="time-value">12</span>
+            <span class="time-label">Hours</span>
+          </div>
+        </div>
+
+        <!-- Minutes dial (00–59) -->
+        <div class="circle circle-minutes">
+          <div class="dots m_dot" aria-hidden="true"></div>
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="dial-ticks" cx="90" cy="90" r="63"></circle>
+            <circle class="ring-track" cx="90" cy="90" r="74"></circle>
+            <circle class="ring-progress" cx="90" cy="90" r="74" id="mm"></circle>
+          </svg>
+          <div class="time-display">
+            <span id="mins" class="time-value">00</span>
+            <span class="time-label">Minutes</span>
+          </div>
+        </div>
+
+        <!-- Seconds dial (00–59) -->
+        <div class="circle circle-seconds">
+          <div class="dots s_dot" aria-hidden="true"></div>
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="dial-ticks" cx="90" cy="90" r="63"></circle>
+            <circle class="ring-track" cx="90" cy="90" r="74"></circle>
+            <circle class="ring-progress" cx="90" cy="90" r="74" id="ss"></circle>
+          </svg>
+          <div class="time-display">
+            <span id="secs" class="time-value">00</span>
+            <span class="time-label">Seconds</span>
+          </div>
+        </div>
+
+        <!-- AM/PM indicator (automatically hidden when 24-hour mode is active) -->
+        <div class="ap-wrapper" id="ap-wrapper">
+          <span id="ampm" class="ampm-badge">AM</span>
+        </div>
+      </section>
+
+      <!-- Footer controls: 12H/24H switcher, theme palette, and fullscreen mode -->
+      <footer class="clock-footer">
+        <div class="segmented-control" role="group" aria-label="Time format">
+          <button
+            type="button"
+            class="seg-btn is-active"
+            data-format="12"
+            aria-pressed="true"
+          >
+            12H
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            data-format="24"
+            aria-pressed="false"
+          >
+            24H
+          </button>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button
+            type="button"
+            class="theme-swatch is-active"
+            data-theme-choice="neon"
+            aria-label="Neon Pulse theme"
+            aria-pressed="true"
+          ></button>
+          <button
+            type="button"
+            class="theme-swatch"
+            data-theme-choice="ocean"
+            aria-label="Cyber Ocean theme"
+            aria-pressed="false"
+          ></button>
+          <button
+            type="button"
+            class="theme-swatch"
+            data-theme-choice="ember"
+            aria-label="Solar Ember theme"
+            aria-pressed="false"
+          ></button>
+          <button
+            type="button"
+            class="theme-swatch"
+            data-theme-choice="frost"
+            aria-label="Minimal Frost theme"
+            aria-pressed="false"
+          ></button>
+        </div>
+
+        <button
+          type="button"
+          id="fullscreen-toggle"
+          class="icon-btn"
+          aria-label="Enter fullscreen"
+          title="Toggle fullscreen"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          </svg>
+          <span id="fullscreen-label">Fullscreen</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- defer ensures DOM elements exist before script.js executes -->
+    <script src="script.js" defer></script>
   </body>
 </html>
